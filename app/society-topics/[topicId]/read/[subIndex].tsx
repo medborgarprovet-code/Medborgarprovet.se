@@ -5,6 +5,7 @@ import {
   Text,
   Image,
   ActivityIndicator,
+  type ImageSourcePropType,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
 } from 'react-native';
@@ -15,8 +16,8 @@ import { TextToSpeechPlayer } from '@/components/study/TextToSpeechPlayer';
 import { useAuth } from '@/providers/AuthProvider';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { useLanguage } from '@/providers/I18nProvider';
-import { societyContent } from '@/data/societyContent';
 import { resolveStudyImage } from '@/data/studyImages';
+import { useSocietySubtopic } from '@/hooks/useSocietySubtopic';
 import { useTranslatedStudyContent } from '@/hooks/useTranslatedStudyContent';
 import { markSubtopicRead } from '@/lib/studyProgress';
 import { colors, theme } from '@/theme';
@@ -29,6 +30,90 @@ const CTA: Record<string, { title: string; btn: string }> = {
   fa: { title: 'آماده‌اید خودتان را امتحان کنید؟', btn: 'شروع آزمون' },
   tr: { title: 'Kendini test etmeye hazır mısın?', btn: 'Testi başlat' },
 };
+
+function getInitialRatio(source: ImageSourcePropType): number | null {
+  // Web: `require(...)` returns an object that often carries width/height.
+  if (source && typeof source === 'object' && !Array.isArray(source)) {
+    const s = source as { width?: number; height?: number };
+    if (s.width && s.height) return s.width / s.height;
+  }
+  // Native: resolveAssetSource exists and returns real dimensions.
+  const resolve = (Image as { resolveAssetSource?: (s: ImageSourcePropType) => { width?: number; height?: number } })
+    .resolveAssetSource;
+  if (typeof resolve === 'function') {
+    const r = resolve(source);
+    if (r?.width && r?.height) return r.width / r.height;
+  }
+  return null;
+}
+
+function getSourceUri(source: ImageSourcePropType): string | undefined {
+  if (typeof source === 'string') return source;
+  if (source && typeof source === 'object' && !Array.isArray(source)) {
+    const s = source as { uri?: string };
+    if (typeof s.uri === 'string') return s.uri;
+  }
+  return undefined;
+}
+
+function StudyImage({
+  source,
+  caption,
+}: {
+  source: ImageSourcePropType;
+  caption?: string;
+}) {
+  const [ratio, setRatio] = useState<number | null>(() => getInitialRatio(source));
+
+  // Web fallback: read the real dimensions from the resolved URI so the
+  // container matches the image exactly (no empty white box).
+  useEffect(() => {
+    if (ratio != null) return;
+    const uri = getSourceUri(source);
+    if (!uri || typeof Image.getSize !== 'function') return;
+    let active = true;
+    Image.getSize(
+      uri,
+      (w, h) => {
+        if (active && w && h) setRatio(w / h);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [source, ratio]);
+
+  // Until the real ratio is known, render a slim placeholder instead of a
+  // tall white box that wastes space.
+  return (
+    <View
+      className="my-2 overflow-hidden rounded-xl border border-border/40 bg-card shadow-card"
+      style={theme.shadow.md}
+    >
+      {ratio == null ? (
+        <View className="h-24 items-center justify-center bg-muted/30">
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : (
+        <Image
+          source={source}
+          resizeMode="contain"
+          onLoad={(e) => {
+            const s = (e?.nativeEvent as { source?: { width?: number; height?: number } })?.source;
+            if (s?.width && s?.height) setRatio(s.width / s.height);
+          }}
+          style={{ width: '100%', aspectRatio: ratio }}
+        />
+      )}
+      {caption && (
+        <Text className="border-t border-border bg-card px-4 py-3 text-sm italic text-muted-foreground">
+          {caption}
+        </Text>
+      )}
+    </View>
+  );
+}
 
 export default function SocietySubtopicContentScreen() {
   const { topicId, subIndex } = useLocalSearchParams<{
@@ -44,7 +129,10 @@ export default function SocietySubtopicContentScreen() {
   const topic = topicId ? t.topics?.[topicId] : null;
   const isLocked = (!user || !isPremium) && idx > 0;
 
-  const sourceContent = topicId ? (societyContent[topicId]?.[idx] ?? null) : null;
+  const { source: sourceContent, loading: loadingSource } = useSocietySubtopic(
+    topicId,
+    idx,
+  );
   const { content, loading: translating } = useTranslatedStudyContent({
     topicId,
     subIndex: idx,
@@ -162,7 +250,7 @@ export default function SocietySubtopicContentScreen() {
         </View>
       ) : !content ? (
         <View className="flex-1 items-center justify-center p-8">
-          {translating ? (
+          {translating || loadingSource ? (
             <ActivityIndicator color={colors.primary} />
           ) : (
             <Text className="text-muted-foreground">Innehåll kommer snart.</Text>
@@ -239,24 +327,7 @@ export default function SocietySubtopicContentScreen() {
                     if (b.type === 'image') {
                       const img = resolveStudyImage(b.src);
                       if (!img) return null;
-                      return (
-                        <View
-                          key={j}
-                          className="my-2 overflow-hidden rounded-xl border border-border/40 bg-muted/30 shadow-card"
-                          style={theme.shadow.md}
-                        >
-                          <Image
-                            source={img}
-                            resizeMode="cover"
-                            style={{ width: '100%', aspectRatio: 4 / 3 }}
-                          />
-                          {b.caption && (
-                            <Text className="border-t border-border bg-card px-4 py-3 text-sm italic text-muted-foreground">
-                              {b.caption}
-                            </Text>
-                          )}
-                        </View>
-                      );
+                      return <StudyImage key={j} source={img} caption={b.caption} />;
                     }
                     return (
                       <Text

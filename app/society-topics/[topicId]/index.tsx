@@ -116,7 +116,7 @@ export default function SocietyTopicChaptersScreen() {
 
   const goToRegister = () => {
     setShowUpgradeModal(false);
-    router.push('/(auth)/register');
+    router.push('/(auth)/login?mode=register');
   };
 
   const goToLogin = () => {
@@ -268,7 +268,7 @@ export default function SocietyTopicChaptersScreen() {
               <View className="mt-3 flex-row gap-2">
                 {!user ? (
                   <>
-                    <Button size="sm" onPress={() => router.push('/(auth)/register')}>
+                    <Button size="sm" onPress={() => router.push('/(auth)/login?mode=register')}>
                       Registrera
                     </Button>
                     <Button

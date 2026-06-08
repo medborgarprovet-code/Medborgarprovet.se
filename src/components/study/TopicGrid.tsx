@@ -132,7 +132,7 @@ export function TopicGrid({
         }}
         onRegister={() => {
           setShowUpgradeModal(false);
-          router.push('/(auth)/register');
+          router.push('/(auth)/login?mode=register');
         }}
         onLogin={() => {
           setShowUpgradeModal(false);
