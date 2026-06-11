@@ -1,0 +1,178 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "nativewind/theme";
+
+/* Design tokens ported from Svenska Institutet+ (src/index.css).
+   Warm, welcoming light palette — never dark. All colors HSL. */
+@theme {
+  --color-background: hsl(214 100% 97%);
+  --color-foreground: hsl(240 30% 14%);
+
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(240 30% 14%);
+
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(240 30% 14%);
+
+  --color-primary: hsl(210 75% 43%);
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-primary-glow: hsl(210 80% 58%);
+
+  --color-secondary: hsl(47 92% 53%);
+  --color-secondary-foreground: hsl(240 30% 14%);
+  --color-secondary-glow: hsl(47 95% 65%);
+
+  --color-muted: hsl(214 60% 94%);
+  --color-muted-foreground: hsl(222 18% 42%);
+
+  --color-accent: hsl(47 92% 53%);
+  --color-accent-foreground: hsl(240 30% 14%);
+
+  --color-destructive: hsl(0 75% 55%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+
+  --color-border: hsl(214 40% 88%);
+  --color-input: hsl(214 40% 90%);
+  --color-ring: hsl(210 75% 43%);
+
+  --color-brand-blue: hsl(206 100% 36%);
+  --color-brand-yellow: hsl(48 100% 50%);
+
+  --radius-DEFAULT: 0.75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+  }
+}
+
+/* Logged-in web app: soft page canvas (not mobile app blue) */
+@layer base {
+  body.web-app-shell {
+    background-color: #eef4fb;
+    background-image: linear-gradient(180deg, #f8fbff 0%, #eef4fb 48%, #e8f0f8 100%);
+  }
+}
+
+/* Premium elevation utilities (web) */
+@layer utilities {
+  .shadow-card {
+    box-shadow:
+      0 1px 2px rgba(27, 110, 194, 0.04),
+      0 6px 20px rgba(27, 110, 194, 0.08);
+  }
+  .shadow-card-lg {
+    box-shadow:
+      0 2px 4px rgba(27, 110, 194, 0.05),
+      0 12px 32px rgba(27, 110, 194, 0.12);
+  }
+  .shadow-hero {
+    box-shadow:
+      0 8px 24px rgba(21, 90, 158, 0.22),
+      0 20px 48px rgba(21, 90, 158, 0.18);
+  }
+  .shadow-button {
+    box-shadow:
+      0 4px 12px rgba(27, 110, 194, 0.28),
+      0 8px 24px rgba(27, 110, 194, 0.16);
+  }
+  .shadow-gold {
+    box-shadow:
+      0 4px 14px rgba(245, 197, 24, 0.4),
+      0 8px 28px rgba(245, 197, 24, 0.2);
+  }
+  .shadow-tab {
+    box-shadow: 0 -4px 20px rgba(0, 26, 51, 0.08);
+  }
+  .web-content-panel {
+    background: #ffffff;
+    border: 1px solid rgba(27, 110, 194, 0.08);
+    border-radius: 1.25rem;
+    box-shadow:
+      0 1px 2px rgba(27, 110, 194, 0.04),
+      0 8px 32px rgba(27, 110, 194, 0.06);
+  }
+  .web-stat-tile {
+    background: #ffffff;
+    border: 1px solid rgba(27, 110, 194, 0.1);
+    border-radius: 1rem;
+    box-shadow: 0 2px 8px rgba(27, 110, 194, 0.05);
+  }
+  .web-page-panel {
+    background: #ffffff;
+    border: 1px solid rgba(27, 110, 194, 0.09);
+    border-radius: 1.5rem;
+    box-shadow:
+      0 1px 2px rgba(27, 110, 194, 0.04),
+      0 12px 40px rgba(27, 110, 194, 0.07);
+    padding: 1.75rem;
+  }
+  @media (min-width: 1024px) {
+    .web-page-panel {
+      padding: 2.25rem 2.5rem;
+    }
+  }
+  .web-nav-link {
+    border-radius: 0.625rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .web-nav-link:hover {
+    background-color: rgba(27, 110, 194, 0.06);
+  }
+  .web-nav-link-active {
+    background-color: rgba(27, 110, 194, 0.1);
+  }
+  .web-sidebar-panel {
+    background: #ffffff;
+    border: 1px solid rgba(27, 110, 194, 0.09);
+    border-radius: 1.25rem;
+    box-shadow: 0 2px 12px rgba(27, 110, 194, 0.05);
+    padding: 1.25rem;
+  }
+  .web-subject-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 340px;
+    background: #ffffff;
+    border: 1px solid rgba(27, 110, 194, 0.11);
+    border-radius: 1rem;
+    box-shadow:
+      0 1px 2px rgba(27, 110, 194, 0.04),
+      0 8px 28px rgba(27, 110, 194, 0.07);
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
+  }
+  .web-subject-card:hover {
+    border-color: rgba(27, 110, 194, 0.22);
+    box-shadow:
+      0 4px 16px rgba(27, 110, 194, 0.1),
+      0 20px 48px rgba(27, 110, 194, 0.12);
+  }
+  .web-subject-card-accent {
+    height: 4px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+}

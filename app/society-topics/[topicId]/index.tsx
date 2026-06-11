@@ -280,7 +280,7 @@ export default function SocietyTopicChaptersScreen() {
                     </Button>
                   </>
                 ) : (
-                  <Button size="sm" variant="hero" onPress={() => router.push('/profile')}>
+                  <Button size="sm" variant="hero" onPress={() => router.push('/(tabs)/profile')}>
                     Uppgradera prisplan
                   </Button>
                 )}

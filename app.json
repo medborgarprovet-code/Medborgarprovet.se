@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Medborgarprovet",
+    "slug": "medborgarprovet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "medborgarprovet",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "se.medborgarprovet.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#005EB8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "se.medborgarprovet.app",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Tillåt Medborgarprovet att läsa dina bilder för att lägga till bilder i studiematerialet.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

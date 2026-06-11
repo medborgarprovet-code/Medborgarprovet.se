@@ -17,6 +17,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useSubscription } from '@/providers/SubscriptionProvider';
 import { useLanguage } from '@/providers/I18nProvider';
 import { resolveStudyImage } from '@/data/studyImages';
+import type { ContentBlock, CalloutVariant } from '@/data/societyContent';
 import { useSocietySubtopic } from '@/hooks/useSocietySubtopic';
 import { useTranslatedStudyContent } from '@/hooks/useTranslatedStudyContent';
 import { markSubtopicRead } from '@/lib/studyProgress';
@@ -29,6 +30,36 @@ const CTA: Record<string, { title: string; btn: string }> = {
   so: { title: 'Ma diyaar u tahay inaad is-tijaabiso?', btn: 'Bilow imtixaanka' },
   fa: { title: 'آماده‌اید خودتان را امتحان کنید؟', btn: 'شروع آزمون' },
   tr: { title: 'Kendini test etmeye hazır mısın?', btn: 'Testi başlat' },
+};
+
+/** All readable text inside a block (for reading time + read-aloud). */
+function blockText(b: ContentBlock): string {
+  if (b.type === 'ul' || b.type === 'ol') return (b.items ?? []).join('. ');
+  return b.text ?? '';
+}
+
+const CALLOUT_STYLES: Record<
+  CalloutVariant,
+  { box: string; accent: string; label: string; title: string }
+> = {
+  info: {
+    box: 'border-primary/25 bg-primary/5',
+    accent: 'bg-primary',
+    label: 'text-primary',
+    title: 'Bra att veta',
+  },
+  tip: {
+    box: 'border-secondary/50 bg-secondary/10',
+    accent: 'bg-secondary',
+    label: 'text-foreground',
+    title: 'Tips',
+  },
+  warning: {
+    box: 'border-destructive/30 bg-destructive/5',
+    accent: 'bg-destructive',
+    label: 'text-destructive',
+    title: 'Viktigt',
+  },
 };
 
 function getInitialRatio(source: ImageSourcePropType): number | null {
@@ -148,14 +179,7 @@ export default function SocietySubtopicContentScreen() {
     const words = content.sections.reduce(
       (sum, s) =>
         sum +
-        s.blocks.reduce(
-          (n, b) =>
-            n +
-            (b.type === 'p'
-              ? (b.text ?? '').split(/\s+/).length
-              : (b.items ?? []).join(' ').split(/\s+/).length),
-          0,
-        ),
+        s.blocks.reduce((n, b) => n + blockText(b).split(/\s+/).filter(Boolean).length, 0),
       0,
     );
     return Math.max(1, Math.round(words / 200));
@@ -167,8 +191,8 @@ export default function SocietySubtopicContentScreen() {
     content.sections.forEach((s) => {
       if (s.heading) parts.push(s.heading);
       s.blocks.forEach((b) => {
-        if (b.type === 'p' && b.text) parts.push(b.text);
-        else if (b.type === 'ul') parts.push(...(b.items ?? []));
+        const txt = blockText(b);
+        if (txt) parts.push(txt);
       });
     });
     return parts.join('. ');
@@ -310,17 +334,66 @@ export default function SocietySubtopicContentScreen() {
                     </View>
                   )}
                   {section.blocks.map((b, j) => {
-                    if (b.type === 'ul') {
+                    if (b.type === 'heading') {
+                      return (
+                        <Text
+                          key={j}
+                          className={`font-semibold text-foreground ${
+                            b.level === 2 ? 'mt-1 text-lg' : 'text-base'
+                          }`}
+                        >
+                          {b.text}
+                        </Text>
+                      );
+                    }
+                    if (b.type === 'ul' || b.type === 'ol') {
                       return (
                         <View key={j} className="gap-2 pl-1">
                           {(b.items ?? []).map((item, k) => (
                             <View key={k} className="flex-row items-start gap-3">
-                              <View className="mt-2 h-1.5 w-1.5 rounded-full bg-primary" />
+                              {b.type === 'ol' ? (
+                                <Text className="mt-px text-base font-semibold leading-7 text-primary">
+                                  {k + 1}.
+                                </Text>
+                              ) : (
+                                <View className="mt-3 h-1.5 w-1.5 rounded-full bg-primary" />
+                              )}
                               <Text className="flex-1 text-base leading-7 text-foreground">
                                 {item}
                               </Text>
                             </View>
                           ))}
+                        </View>
+                      );
+                    }
+                    if (b.type === 'callout') {
+                      const style = CALLOUT_STYLES[b.variant ?? 'info'];
+                      return (
+                        <View
+                          key={j}
+                          className={`flex-row gap-3 overflow-hidden rounded-2xl border p-4 ${style.box}`}
+                        >
+                          <View className={`w-1 self-stretch rounded-full ${style.accent}`} />
+                          <View className="flex-1 gap-1">
+                            <Text
+                              className={`text-xs font-bold uppercase tracking-wide ${style.label}`}
+                            >
+                              {style.title}
+                            </Text>
+                            <Text className="text-base leading-7 text-foreground">{b.text}</Text>
+                          </View>
+                        </View>
+                      );
+                    }
+                    if (b.type === 'quote') {
+                      return (
+                        <View
+                          key={j}
+                          className="border-l-4 border-primary/40 bg-muted/30 py-2 pl-4 pr-3"
+                        >
+                          <Text className="text-base italic leading-7 text-foreground">
+                            {b.text}
+                          </Text>
                         </View>
                       );
                     }
@@ -332,7 +405,9 @@ export default function SocietySubtopicContentScreen() {
                     return (
                       <Text
                         key={j}
-                        className="text-base leading-7 text-foreground"
+                        className={`text-base leading-7 ${
+                          b.emphasis ? 'font-semibold text-foreground' : 'text-foreground'
+                        }`}
                       >
                         {b.text}
                       </Text>
